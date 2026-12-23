@@ -1,0 +1,6 @@
+<div class="line {{ css }}">
+  {% for field in form.visible_fields %}{% if field.name != "DELETE" %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label|capfirst }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}
+  <button class="line-x" type="button" aria-label="Quitar línea">×</button>
+  <input type="hidden" name="{{ form.prefix }}-DELETE">
+  {{ form.non_field_errors }}
+</div>

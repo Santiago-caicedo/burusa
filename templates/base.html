@@ -1,0 +1,57 @@
+{% load static %}<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Inicio{% endblock %} · Burusa Cookies</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,100,1&display=swap">
+  <link rel="stylesheet" href="{% static 'css/burusa.css' %}">
+</head>
+<body>
+{% block body %}
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="topbar">
+  <a href="{% url 'dashboard:home' %}"><img src="{% static 'img/logo-blanco.webp' %}" alt="Burusa Cookies, inicio"></a>
+  <button type="button" data-menu aria-expanded="false">Menú</button>
+</header>
+<div class="shell">
+  <aside class="side">
+    <a class="side-logo" href="{% url 'dashboard:home' %}"><img src="{% static 'img/logo-blanco.webp' %}" alt="Burusa Cookies, inicio"></a>
+    <nav aria-label="Principal">
+      <a href="{% url 'dashboard:home' %}" {% nav 'dashboard' %}>Inicio</a>
+      <a href="{% url 'orders:board' %}" {% nav 'orders' %}>Pedidos</a>
+      <a href="{% url 'customers:list' %}" {% nav 'customers' %}>Clientes</a>
+      <a href="{% url 'recipes:list' %}" {% nav 'recipes' %}>Sabores y recetas</a>
+      <a href="{% url 'production:list' %}" {% nav 'production' %}>Producción</a>
+      <a href="{% url 'inventory:list' %}" {% nav 'inventory' %}>Inventario</a>
+      <a href="{% url 'packaging:list' %}" {% nav 'packaging' %}>Empaques</a>
+      <a href="{% url 'purchases:list' %}" {% nav 'purchases' %}>Compras</a>
+      {% if user.is_admin %}
+      <a href="{% url 'finance:home' %}" {% nav 'finance' %}>Finanzas</a>
+      <a href="{% url 'accounts:users' %}" {% nav 'accounts' %}>Usuarios</a>
+      {% endif %}
+    </nav>
+    <div class="side-foot">
+      <strong>{% firstof user.get_full_name user.username %}</strong>
+      <a href="{% url 'accounts:password' %}">Contraseña</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>Salir</button></form>
+    </div>
+  </aside>
+  <main id="contenido">
+    {% if messages or late_count or today_count %}
+    <div class="notes">
+      {% for message in messages %}<p class="note {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+      {% if late_count %}<p class="note error"><a href="{% url 'orders:board' %}">{{ late_count }} pedido{{ late_count|pluralize }} con entrega atrasada</a></p>{% endif %}
+      {% if today_count %}<p class="note warning"><a href="{% url 'orders:board' %}">{{ today_count }} pedido{{ today_count|pluralize }} para entregar hoy</a></p>{% endif %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+<script src="{% static 'js/burusa.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Registrar compra{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'purchases:list' %}">Compras</a><h1>Registrar compra</h1><p>Al guardar, lo comprado entra al inventario con su costo.</p></div></div>
+<form method="post" class="stack">{% csrf_token %}{% include "core/fields.html" %}
+  <section><h2>Artículos</h2>{% include "core/lines.html" with css="l5" add_label="Agregar artículo" %}</section>
+  <div class="form-foot" style="align-items:center"><button class="btn btn-main">Registrar compra</button><a class="btn" href="{% url 'purchases:list' %}">Volver</a><span>Total <strong class="num" data-purchase-total>$0</strong></span></div>
+</form>
+{% endblock %}

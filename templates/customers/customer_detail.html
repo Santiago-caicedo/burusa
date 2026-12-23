@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ customer.name }}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'customers:list' %}">Clientes</a><h1>{{ customer.name }}</h1></div>
+  <div class="actions"><a class="btn" href="{% url 'customers:edit' customer.pk %}">Editar</a><a class="btn btn-main" href="{% url 'orders:create' %}?cliente={{ customer.pk }}">Nuevo pedido</a></div></div>
+<div class="cols"><section><h2>Pedidos</h2>
+  {% if orders %}<div class="scroll"><table><thead><tr><th>Pedido</th><th>Entrega</th><th>Estado</th><th>Pago</th><th class="r">Total</th></tr></thead><tbody>{% for o in orders %}<tr><td><a href="{{ o.get_absolute_url }}">{{ o.code }}</a></td><td>{{ o.delivery_date|date:"j M Y" }}</td><td>{% include "orders/status.html" with order=o %}</td><td>{{ o.payment_status }}</td><td class="r">{{ o.total|cop }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Todavía no tiene pedidos.</p>{% endif %}</section>
+  <section class="panel"><h2>Datos</h2><dl class="facts"><dt>Teléfono</dt><dd>{{ customer.phone|default:"—" }}</dd><dt>Dirección</dt><dd>{{ customer.address|default:"—" }}</dd>{% if customer.notes %}<dt>Notas</dt><dd>{{ customer.notes }}</dd>{% endif %}</dl></section></div>
+{% endblock %}

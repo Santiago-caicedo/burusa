@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<div class="head"><div><h1>Así va Burusa</h1><p>{% now "l j \d\e F" %}</p></div>
+  <div class="actions"><a class="btn" href="{% url 'dashboard:capacity' %}">¿Cuánto puedo hornear?</a><a class="btn btn-main" href="{% url 'orders:create' %}">Nuevo pedido</a></div></div>
+{% include "core/period.html" %}
+<dl class="figures">
+  <div class="figure lead"><dt>Ventas entregadas</dt><dd>{{ summary.sales|cop }}</dd><dd>{{ summary.count }} pedido{{ summary.count|pluralize }}, sin domicilios</dd></div>
+  <div class="figure"><dt>Galletas vendidas</dt><dd>{{ summary.cookies }}</dd></div>
+  <div class="figure"><dt>Ticket promedio</dt><dd>{{ summary.ticket|cop }}</dd></div>
+  <div class="figure"><dt>Por entregar</dt><dd>{{ pending_count }}</dd></div>
+  {% if user.is_admin %}<div class="figure"><dt>Ganancia bruta</dt>
+    {% if summary.gross is None %}<dd>Incompleta</dd><dd>{{ summary.without_cost }} pedido{{ summary.without_cost|pluralize }} sin costo</dd>
+    {% else %}<dd>{{ summary.gross|cop }}</dd><dd>Margen {{ summary.margin|pct }}</dd>{% endif %}</div>{% endif %}
+</dl>
+<div class="cols">
+  <div class="stack">
+    <section><h2>Ventas por {{ sales.by_month|yesno:"mes,día" }}</h2>
+      {% if sales.has_data %}
+      <div class="chart" role="img" aria-label="Ventas entregadas en el periodo: {{ summary.sales|cop }}">{% for b in sales.bars %}<div title="{% if sales.by_month %}{{ b.label|date:'F Y' }}{% else %}{{ b.label|date:'j M' }}{% endif %}: {{ b.value|cop }}"><i style="height:{{ b.width }}%"></i></div>{% endfor %}</div>
+      <div class="axis"><span>{{ period.start|date:"j M" }}</span><span>{{ period.end|date:"j M" }}</span></div>
+      {% else %}<p class="empty">Todavía no hay pedidos entregados en estas fechas.</p>{% endif %}
+    </section>
+    <section><div class="h-row"><h2>Próximas entregas</h2><a href="{% url 'orders:board' %}">Ver tablero</a></div>
+      {% if upcoming %}<div class="scroll"><table><tbody>{% for o in upcoming %}<tr>
+        <td><a href="{{ o.get_absolute_url }}">{{ o.code }}</a></td><td>{{ o.customer.name }}<br><span class="muted small">{% for l in o.lines.all %}{{ l.quantity }} {{ l.flavor.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></td>
+        <td>{% if o.is_late %}<span class="tag bad">Atrasado, {{ o.delivery_date|date:"j M" }}</span>{% elif o.is_due_today %}<span class="tag warn">Hoy{% if o.delivery_time %} {{ o.delivery_time|date:"g:i a" }}{% endif %}</span>{% else %}{{ o.delivery_date|date:"D j M" }}{% endif %}</td>
+        <td class="r">{{ o.total|cop }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="empty">No hay entregas pendientes.</p>{% endif %}
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel"><h2>Sabores más vendidos</h2>
+      {% if top %}<ul class="bars">{% for b in top %}<li><span>{{ b.label }}</span><span class="track"><i style="width:{{ b.width }}%"></i></span><strong class="num">{{ b.value }}</strong></li>{% endfor %}</ul>
+      {% else %}<p class="muted">Aparecerán con el primer pedido entregado.</p>{% endif %}</section>
+    <section class="panel"><h2>Cobros recibidos</h2>
+      <dl class="sum">{% for p in payments %}<dt>{{ p.label }} {% if p.share is not None %}<span class="muted small">{{ p.share|pct }}</span>{% endif %}</dt><dd>{{ p.amount|cop }}</dd>{% endfor %}<dt class="grand">Total</dt><dd class="grand">{{ summary.collected|cop }}</dd></dl></section>
+    <section class="panel"><div class="h-row"><h2>Por reabastecer</h2><a href="{% url 'inventory:list' %}?estado=bajo">Ver todo</a></div>
+      {% if low_stock %}<dl class="sum">{% for i in low_stock %}<dt><a href="{{ i.get_absolute_url }}">{{ i.name }}</a></dt><dd class="bad">{{ i.balance.available|qty }} de {{ i.min_stock|qty }} {{ i.unit }}</dd>{% endfor %}</dl>
+      {% else %}<p class="muted">Nada por debajo del mínimo.</p>{% endif %}</section>
+  </div>
+</div>
+{% endblock %}

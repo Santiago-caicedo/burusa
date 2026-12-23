@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Receta de {{ item.name }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Receta de {{ item.name }}</h1><p>Al guardar se crea una versión nueva. Los pedidos ya confirmados conservan la anterior.</p></div></div>
+<form method="post" class="stack" style="max-width:900px">{% csrf_token %}
+  {% include "core/fields.html" %}
+  <section><h2>Componentes</h2>{% include "core/lines.html" with css="l4" add_label="Agregar componente" %}</section>
+  <div class="form-foot"><button class="btn btn-main">Guardar versión</button><a class="btn" href="{{ back_url }}">Volver</a></div>
+</form>
+{% endblock %}

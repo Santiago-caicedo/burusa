@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Capacidad{% endblock %}
+{% block content %}
+<div class="head"><div><h1>¿Cuánto puedo hornear?</h1><p>Cálculo con las preparaciones ya hechas. Los sabores comparten insumos, así que los máximos no se suman.</p></div></div>
+<div class="cols">
+  <form method="get"><div class="scroll"><table>
+    <thead><tr><th>Sabor</th><th class="r">Listas</th><th class="r">Puedes hacer</th><th>Lo que limita</th><th>Quiero hacer</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td><a href="{{ r.flavor.get_absolute_url }}">{{ r.flavor.name }}</a></td><td class="r">{{ r.ready }}</td>
+      <td class="r">{% if r.possible is None %}Sin receta{% else %}<strong>{{ r.possible }}</strong>{% endif %}</td><td>{{ r.limiting.name|default:"—" }}</td>
+      <td style="width:110px"><input type="number" min="0" name="q{{ r.flavor.pk }}" value="{{ r.wanted }}" aria-label="Cantidad de {{ r.flavor.name }}"></td></tr>{% endfor %}</tbody>
+  </table></div><div class="form-foot"><button class="btn btn-main">Calcular insumos</button></div></form>
+  <section class="panel"><h2>{% if total %}Insumos para {{ total }} galletas{% else %}Insumos necesarios{% endif %}</h2>
+    {% for f in without_recipe %}<p class="bad">{{ f.name }} no tiene receta.</p>{% endfor %}
+    {% if needs %}{% include "core/needs.html" %}{% elif not total %}<p class="muted">Escribe cuántas galletas quieres de cada sabor y calcula. Esto no reserva ni descuenta nada.</p>{% endif %}</section>
+</div>
+{% endblock %}

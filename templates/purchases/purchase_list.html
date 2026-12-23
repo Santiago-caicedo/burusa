@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Compras{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Compras</h1></div><div class="actions"><a class="btn" href="{% url 'purchases:suppliers' %}">Proveedores</a><a class="btn btn-main" href="{% url 'purchases:create' %}">Registrar compra</a></div></div>
+{% include "core/period.html" %}
+<dl class="figures"><div class="figure lead"><dt>Total comprado</dt><dd>{{ total|cop }}</dd><dd>{{ count }} compra{{ count|pluralize }}</dd></div>{% for label, amount in by_method %}<div class="figure"><dt>{{ label }}</dt><dd>{{ amount|cop }}</dd></div>{% endfor %}</dl>
+{% if object_list %}<div class="scroll"><table><thead><tr><th>Compra</th><th>Artículos</th><th>Proveedor</th><th>Pagado con</th><th class="r">Total</th></tr></thead><tbody>{% for p in object_list %}<tr {% if p.is_void %}class="void"{% endif %}><td><a href="{{ p.get_absolute_url }}">{{ p.code }}</a><br><span class="muted small">{{ p.date|date:"j M Y" }}</span></td><td>{% for l in p.lines.all %}{{ l.item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td>{{ p.supplier.name|default:"—" }}</td><td>{{ p.get_method_display }}</td><td class="r">{{ p.total|cop }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No hay compras en estas fechas.</p>{% endif %}
+{% endblock %}

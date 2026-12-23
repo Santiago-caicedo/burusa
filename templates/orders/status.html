@@ -1,0 +1,1 @@
+<span class="tag {% if order.status == 'FINALIZADO' %}good{% elif order.status == 'CANCELADO' %}bad{% elif order.status == 'EN_PREPARACION' %}warn{% endif %}">{{ order.get_status_display }}</span>

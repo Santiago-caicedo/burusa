@@ -1,0 +1,7 @@
+<div class="field{% if field.widget_type == 'textarea' %} wide{% elif field.widget_type == 'checkbox' %} check{% endif %} {{ css }}" {{ attrs }}>
+  {% if field.widget_type == 'checkbox' %}{{ field }}{% endif %}
+  <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}</label>
+  {% if field.widget_type != 'checkbox' %}{{ field }}{% endif %}
+  {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+  {{ field.errors }}
+</div>

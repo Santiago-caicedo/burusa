@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Clientes</h1></div><a class="btn btn-main" href="{% url 'customers:create' %}">Nuevo cliente</a></div>
+<form class="filters"><input class="grow" type="search" name="q" value="{{ request.GET.q }}" placeholder="Nombre o teléfono" aria-label="Buscar cliente"><button class="btn">Buscar</button></form>
+{% if object_list %}<div class="scroll"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th class="r">Pedidos</th></tr></thead>
+<tbody>{% for c in object_list %}<tr><td><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></td><td>{{ c.phone|default:"—" }}</td><td>{{ c.address|default:"—" }}</td><td class="r">{{ c.order_count }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">{% if request.GET.q %}Ningún cliente coincide con la búsqueda.{% else %}Aún no hay clientes. También puedes crearlos al tomar un pedido.{% endif %}</p>{% endif %}
+{% include "core/pager.html" %}
+{% endblock %}

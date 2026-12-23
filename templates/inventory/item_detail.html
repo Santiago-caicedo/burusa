@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'inventory:list' %}">Inventario</a><h1>{{ item.name }}</h1><p>{{ item.sku }}, {{ item.get_kind_display|lower }}</p></div>
+  <div class="actions">{% if item.kind == "PREPARACION" or item.kind == "EMPAQUE_PREPARADO" or item.kind == "TERMINADO" %}<a class="btn" href="{% url 'recipes:detail' item.pk %}">Ver receta</a>{% endif %}<a class="btn" href="{% url 'inventory:edit' item.pk %}">Editar</a></div></div>
+<dl class="figures">
+  <div class="figure lead"><dt>Disponible</dt><dd>{{ item.balance.available|qty }} {{ item.unit }}</dd>{% if item.min_stock %}<dd>Mínimo {{ item.min_stock|qty }}</dd>{% endif %}</div>
+  <div class="figure"><dt>Físico</dt><dd>{{ item.balance.on_hand|qty }}</dd></div>
+  <div class="figure"><dt>Reservado</dt><dd>{{ item.balance.reserved|qty }}</dd></div>
+  <div class="figure"><dt>Costo promedio</dt><dd>{{ item.balance.avg_cost|unit_cop }}</dd>{% if item.reference_cost is not None %}<dd>Referencia {{ item.reference_cost|unit_cop }}</dd>{% endif %}</div>
+  <div class="figure"><dt>Valor en bodega</dt><dd>{{ item.balance.value|cop }}</dd></div>
+</dl>
+<div class="cols">
+  <section><h2>Movimientos</h2>
+    {% if movements %}<div class="scroll"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th class="r">Cantidad</th><th class="r">Saldo</th><th class="r">Costo</th><th></th></tr></thead>
+    <tbody>{% for m in movements %}<tr><td class="small">{{ m.occurred_at|date:"j M Y, g:i a" }}</td><td>{{ m.get_kind_display }}<br><span class="muted small">{{ m.reason }}{% if m.user %} · {{ m.user.username }}{% endif %}</span></td>
+      <td class="r"><strong class="{% if m.quantity > 0 %}good{% else %}bad{% endif %}">{% if m.quantity > 0 %}+{% endif %}{{ m.quantity|qty }}</strong></td><td class="r">{{ m.balance_after|qty }}</td><td class="r">{{ m.unit_cost|unit_cop }}</td>
+      <td class="r">{% if m.can_reverse and user.is_admin %}<form method="post" action="{% url 'inventory:reverse' m.pk %}" data-confirm="¿Reversar este movimiento? Quedará registrado el reverso.">{% csrf_token %}<button class="link bad">Reversar</button></form>{% elif m.reversed_by %}<span class="muted small">Reversado</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">Sin movimientos. Registra el inventario inicial o una compra.</p>{% endif %}</section>
+  <div class="stack">
+    <section class="panel"><h2>Registrar entrada o salida</h2><form method="post">{% csrf_token %}{% include "core/fields.html" %}<div class="form-foot"><button class="btn btn-main">Registrar</button></div></form></section>
+    <section class="panel"><h2>Presentaciones de compra</h2>
+      <dl class="sum">{% for u in item.purchase_units.all %}<dt>{{ u.name }}</dt><dd>{{ u.factor|qty }} {{ item.unit }}</dd>{% empty %}<dt class="muted">Ninguna todavía</dt><dd></dd>{% endfor %}</dl>
+      <form method="post" action="{% url 'inventory:unit_create' item.pk %}" style="margin-top:16px">{% csrf_token %}{% include "core/fields.html" with form=unit_form %}<div class="form-foot"><button class="btn btn-sm">Agregar presentación</button></div></form></section>
+  </div>
+</div>
+{% endblock %}

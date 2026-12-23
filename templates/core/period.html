@@ -1,0 +1,6 @@
+<form class="filters" method="get">
+  <div class="field"><label for="desde">Desde</label><input type="date" id="desde" name="desde" value="{{ period.start|date:'Y-m-d' }}"></div>
+  <div class="field"><label for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" value="{{ period.end|date:'Y-m-d' }}"></div>
+  <button class="btn">Ver</button>
+  {% for s in period.shortcuts %}<a class="btn btn-sm{% if s.active %} btn-blue{% endif %}" href="?desde={{ s.start|date:'Y-m-d' }}&amp;hasta={{ s.end|date:'Y-m-d' }}">{{ s.label }}</a>{% endfor %}
+</form>

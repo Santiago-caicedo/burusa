@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Lista de pedidos{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'orders:board' %}">Tablero</a><h1>Lista de pedidos</h1></div><a class="btn btn-main" href="{% url 'orders:create' %}">Nuevo pedido</a></div>
+<form class="filters"><input class="grow" type="search" name="q" value="{{ request.GET.q }}" placeholder="Cliente, teléfono o número" aria-label="Buscar pedido">
+  <input type="date" name="fecha" value="{{ request.GET.fecha }}" aria-label="Fecha de pedido o entrega">
+  <select name="estado" aria-label="Estado"><option value="">Todos los estados</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.estado == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn">Filtrar</button></form>
+{% if object_list %}<div class="scroll"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Galletas</th><th>Entrega</th><th>Estado</th><th>Pago</th><th class="r">Total</th></tr></thead><tbody>{% for o in object_list %}<tr><td><a href="{{ o.get_absolute_url }}">{{ o.code }}</a><br><span class="muted small">{{ o.order_date|date:"j M" }}</span></td><td>{{ o.customer.name }}</td><td class="small">{% for l in o.lines.all %}{{ l.quantity }} {{ l.flavor.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="{% if o.is_late %}bad{% endif %}">{{ o.delivery_date|date:"j M Y" }}</td><td>{% include "orders/status.html" with order=o %}</td><td>{{ o.payment_status }}</td><td class="r">{{ o.total|cop }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Ningún pedido coincide con el filtro.</p>{% endif %}
+{% include "core/pager.html" %}
+{% endblock %}

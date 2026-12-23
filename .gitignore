@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+data/private/
+backups/
+media/
+staticfiles/
+.claude/settings.local.json
+CLAUDE.local.md

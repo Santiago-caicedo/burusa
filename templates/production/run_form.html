@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Registrar producción{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'production:list' %}">Producción</a><h1>Registrar producción</h1></div></div>
+<form method="get" class="filters">{% for field in plan %}{% include "core/field.html" with css="grow" %}{% endfor %}<button class="btn {% if not form %}btn-main{% endif %}">Ver insumos</button></form>
+{% if form %}
+<form method="post">{% csrf_token %}{{ form.token }}{{ form.non_field_errors }}
+  <div class="cols"><section><h2>Consumo real</h2><p class="muted" style="margin-bottom:10px">Viene calculado por la receta. Corrígelo si usaste otra cantidad.</p>
+    <div class="scroll"><table><thead><tr><th>Insumo</th><th class="r">Receta</th><th class="r">Disponible</th><th>Usado</th></tr></thead><tbody>{% for r in form.input_rows %}<tr><td>{{ r.item.name }}</td><td class="r">{{ r.planned|qty }} {{ r.item.unit }}</td><td class="r {% if r.short %}bad{% endif %}">{{ r.item.balance.available|qty }}</td><td style="width:140px">{{ r.field }}{{ r.field.errors }}</td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="panel"><h2>{{ recipe.output.name }}</h2><p class="muted" style="margin-bottom:14px">Planeado: {{ quantity|qty }} {{ recipe.output.unit }}</p><div class="stack" style="gap:14px">{% include "core/field.html" with field=form.actual_quantity %}{% include "core/field.html" with field=form.notes %}</div><div class="form-foot"><button class="btn btn-main">Registrar producción</button></div></section></div>
+</form>
+{% elif not plan.fields.recipe.queryset.exists %}<p class="empty">Primero crea una receta en Sabores y recetas.</p>{% endif %}
+{% endblock %}

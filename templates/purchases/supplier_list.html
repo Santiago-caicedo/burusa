@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Proveedores{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'purchases:list' %}">Compras</a><h1>Proveedores</h1></div><a class="btn btn-main" href="{% url 'purchases:supplier_create' %}">Nuevo proveedor</a></div>
+{% if object_list %}<div class="scroll"><table><thead><tr><th>Nombre</th><th>Contacto</th><th class="r">Compras</th><th class="r">Total</th></tr></thead><tbody>{% for s in object_list %}<tr><td><a href="{% url 'purchases:supplier_edit' s.pk %}">{{ s.name }}</a>{% if not s.is_active %} <span class="tag">Inactivo</span>{% endif %}</td><td>{{ s.contact|default:"—" }}</td><td class="r">{{ s.purchase_count }}</td><td class="r">{{ s.spent|default:0|cop }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Aún no hay proveedores.</p>{% endif %}
+{% endblock %}

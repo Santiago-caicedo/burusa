@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{% firstof flavor.name item.name %}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'recipes:list' %}">Sabores y recetas</a><h1>{% firstof flavor.name item.name %}</h1>{% if flavor.description %}<p>{{ flavor.description }}</p>{% endif %}</div>
+  <div class="actions">{% if recipe %}<a class="btn" href="{% url 'production:create' %}?recipe={{ recipe.pk }}">Producir</a>{% endif %}{% if user.is_admin %}{% if flavor %}<a class="btn" href="{% url 'recipes:flavor_edit' flavor.pk %}">Editar sabor</a>{% endif %}<a class="btn btn-main" href="{% url 'recipes:recipe_edit' item.pk %}">{% if recipe %}Cambiar receta{% else %}Crear receta{% endif %}</a>{% endif %}</div></div>
+<div class="cols">
+  <section><h2>{% if recipe %}Receta versión {{ recipe.number }}, para {{ recipe.yield_quantity|qty }} {{ item.unit }}{% else %}Receta{% endif %}</h2>
+    {% if recipe %}{% if recipe.notes %}<p class="muted" style="margin-bottom:12px">{{ recipe.notes }}</p>{% endif %}
+    <div class="scroll"><table><thead><tr><th>Componente</th><th>Rol</th><th class="r">Cantidad</th>{% if user.is_admin %}<th class="r">Costo unitario</th><th class="r">Costo por {{ item.unit }}</th>{% endif %}</tr></thead>
+      <tbody>{% for r in costing.lines %}<tr><td><a href="{{ r.line.item.get_absolute_url }}">{{ r.line.item.name }}</a></td><td>{{ r.line.get_role_display }}</td><td class="r">{{ r.line.quantity|qty }} {{ r.line.item.unit }}</td>{% if user.is_admin %}<td class="r">{{ r.unit_cost|unit_cop }}</td><td class="r">{{ r.cost|unit_cop }}</td>{% endif %}</tr>{% endfor %}</tbody>
+      {% if user.is_admin %}<tfoot><tr><td colspan="4">Costo estimado</td><td class="r">{% if costing.total is None %}Incompleto{% else %}{{ costing.total|unit_cop }}{% endif %}</td></tr></tfoot>{% endif %}</table></div>
+    {% else %}<p class="empty">Todavía no tiene receta. Sin ella no se puede producir ni calcular su costo.</p>{% endif %}</section>
+  <div class="stack">
+    {% if flavor %}<section class="panel">{% if flavor.photo %}<img class="portrait" src="{{ flavor.photo.url }}" alt="Galleta {{ flavor.name }}">{% endif %}
+      <dl class="sum" style="margin-top:16px"><dt>Precio de venta</dt><dd>{{ flavor.price|cop }}</dd>{% if user.is_admin %}<dt>Costo estimado</dt><dd>{{ economics.cost|cop }}</dd><dt>Ganancia por galleta</dt><dd class="{{ economics.margin|margin_class }}">{% if economics.profit is None %}—{% else %}{{ economics.profit|cop }}{% endif %}</dd><dt>Margen</dt><dd class="{{ economics.margin|margin_class }}">{{ economics.margin|pct }}</dd>{% endif %}<dt>Listas para vender</dt><dd>{{ item.balance.available|qty }}</dd></dl></section>{% endif %}
+    <section class="panel"><h2>Versiones</h2><dl class="sum">{% for v in versions %}<dt>Versión {{ v.number }}{% if v.is_current %} <span class="tag good">Vigente</span>{% endif %}</dt><dd class="small">{{ v.created_at|date:"j M Y" }}</dd>{% empty %}<dt class="muted">Ninguna</dt><dd></dd>{% endfor %}</dl></section>
+  </div>
+</div>
+{% endblock %}

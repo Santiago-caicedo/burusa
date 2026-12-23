@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Producción{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Producción</h1><p>Masas, rellenos, bolsas con sticker y galletas ya fabricadas.</p></div><a class="btn btn-main" href="{% url 'production:create' %}">Registrar producción</a></div>
+{% if object_list %}<div class="scroll"><table><thead><tr><th>Producción</th><th>Producto</th><th class="r">Planeado</th><th class="r">Obtenido</th>{% if user.is_admin %}<th class="r">Costo por unidad</th>{% endif %}<th>Pedido</th></tr></thead><tbody>{% for r in object_list %}<tr><td><a href="{{ r.get_absolute_url }}">{{ r.code }}</a><br><span class="muted small">{{ r.produced_at|date:"j M Y, g:i a" }}</span></td><td>{{ r.recipe.output.name }}</td><td class="r">{{ r.planned_quantity|qty }}</td><td class="r">{{ r.actual_quantity|qty }} {{ r.recipe.output.unit }}</td>{% if user.is_admin %}<td class="r">{{ r.unit_cost|unit_cop }}</td>{% endif %}<td>{% if r.order %}<a href="{{ r.order.get_absolute_url }}">{{ r.order.code }}</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Aún no hay producciones registradas.</p>{% endif %}
+{% include "core/pager.html" %}
+{% endblock %}

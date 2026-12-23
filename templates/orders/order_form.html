@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}{% if order %}Editar {{ order.code }}{% else %}Nuevo pedido{% endif %}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'orders:board' %}">Pedidos</a><h1>{% if order %}Editar {{ order.code }}{% else %}Nuevo pedido{% endif %}</h1></div></div>
+<form method="post">{% csrf_token %}{{ form.token }}{{ form.non_field_errors }}
+<div class="cols">
+  <div class="stack">
+    <section><h2>Galletas</h2>{% include "core/lines.html" with add_label="Agregar sabor" %}</section>
+    <section><h2>Cliente</h2><div class="fields">
+      {% include "core/field.html" with field=form.customer css="wide" %}
+      <div class="fields wide" style="grid-column:1/-1" data-new-customer>{% include "core/field.html" with field=form.new_name %}{% include "core/field.html" with field=form.new_phone %}</div>
+      {% include "core/field.html" with field=form.channel %}</div></section>
+    <section><h2>Entrega</h2><div class="fields">{% include "core/field.html" with field=form.order_date %}{% include "core/field.html" with field=form.delivery_date %}{% include "core/field.html" with field=form.delivery_time %}{% include "core/field.html" with field=form.mode %}
+      <div class="wide" style="grid-column:1/-1" data-delivery-only>{% include "core/field.html" with field=form.address %}</div>{% include "core/field.html" with field=form.notes css="wide" %}</div></section>
+  </div>
+  <section class="panel" style="position:sticky;top:20px"><h2>Resumen</h2>
+    <div class="stack" style="gap:14px">{% include "core/field.html" with field=form.terms %}{% include "core/field.html" with field=form.discount %}<div data-delivery-only>{% include "core/field.html" with field=form.delivery_fee %}</div></div>
+    <dl class="sum" style="margin-top:20px"><dt>Galletas</dt><dd data-order-count>0</dd><dt>Subtotal</dt><dd data-order-sub>$0</dd><dt>Descuento</dt><dd data-order-discount>−$0</dd><dt>Domicilio</dt><dd data-order-fee>$0</dd><dt class="grand">Total</dt><dd class="grand" data-order-total>$0</dd></dl>
+    <div class="form-foot"><button class="btn btn-main">Guardar pedido</button>{% if order %}<a class="btn" href="{{ order.get_absolute_url }}">Volver</a>{% endif %}</div></section>
+</div></form>
+{% endblock %}

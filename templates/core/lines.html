@@ -1,0 +1,7 @@
+<div data-lines>
+  {{ formset.management_form }}
+  {{ formset.non_form_errors }}
+  <div class="lines">{% for form in formset %}{% include "core/line.html" %}{% endfor %}</div>
+  <button class="btn btn-sm" type="button" data-add>{{ add_label }}</button>
+  <template>{% include "core/line.html" with form=formset.empty_form %}</template>
+</div>

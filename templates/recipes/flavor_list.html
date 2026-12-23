@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Sabores y recetas{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Sabores y recetas</h1></div>{% if user.is_admin %}<a class="btn btn-main" href="{% url 'recipes:flavor_create' %}">Nuevo sabor</a>{% endif %}</div>
+<div class="flavors">{% for r in rows %}<a class="flavor{% if not r.flavor.is_active %} off{% endif %}" href="{{ r.flavor.get_absolute_url }}">
+  <span class="flavor-pic">{% if r.flavor.photo %}<img src="{{ r.flavor.photo.url }}" alt="" loading="lazy">{% endif %}</span>
+  <span class="flavor-txt"><h3>{{ r.flavor.name }}</h3><span class="price">{{ r.flavor.price|cop }}</span>
+    {% if user.is_admin %}<span class="small muted">Costo estimado {{ r.cost|cop }}</span>{% endif %}
+    <span class="small muted">{{ r.flavor.item.balance.available|qty }} listas</span>
+    {% if not r.flavor.is_active %}<span class="tag">No está a la venta</span>{% elif not r.recipe %}<span class="tag bad">Sin receta</span>{% elif user.is_admin %}<span class="tag {{ r.margin|margin_class }}">Margen {{ r.margin|pct }}</span>{% endif %}</span></a>{% endfor %}</div>
+<section><h2>Preparaciones y empaques listos</h2>
+  <p class="muted" style="margin-bottom:12px">Masa, rellenos, ganaches y bolsas con sticker: se fabrican primero y luego los usan los sabores.</p>
+  {% if preparations %}<div class="scroll"><table><thead><tr><th>Preparación</th><th>Receta</th><th class="r">Disponible</th>{% if user.is_admin %}<th class="r">Costo por unidad</th>{% endif %}</tr></thead><tbody>{% for p in preparations %}<tr><td><a href="{% url 'recipes:detail' p.item.pk %}">{{ p.item.name }}</a></td><td>{% if p.recipe %}Versión {{ p.recipe.number }}{% else %}<span class="tag warn">Por definir</span>{% endif %}</td><td class="r">{{ p.item.balance.available|qty }} {{ p.item.unit }}</td>{% if user.is_admin %}<td class="r">{{ p.cost|unit_cop }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Crea en Inventario un artículo de tipo Preparación para definir su receta.</p>{% endif %}</section>
+{% endblock %}

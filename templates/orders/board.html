@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Pedidos{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Pedidos</h1></div><div class="actions"><a class="btn" href="{% url 'orders:list' %}">Ver lista</a><a class="btn btn-main" href="{% url 'orders:create' %}">Nuevo pedido</a></div></div>
+<div class="board">{% for c in columns %}<section class="lane" style="margin:0"><h2>{{ c.label }} <span>{{ c.orders|length }}</span></h2>
+  <ul>{% for o in c.orders %}<li class="ticket{% if o.is_late %} late{% elif o.is_due_today %} today{% endif %}">
+    <div class="ticket-top"><a href="{{ o.get_absolute_url }}"><strong>{{ o.code }}</strong></a><strong class="num">{{ o.total|cop }}</strong></div>
+    <p><strong>{{ o.customer.name }}</strong></p>
+    <p class="muted">{% for l in o.lines.all %}{{ l.quantity }} {{ l.flavor.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <p>{% if o.is_late %}<strong class="bad">Atrasado, {{ o.delivery_date|date:"j M" }}</strong>{% elif o.is_due_today %}<strong>Hoy</strong>{% else %}{{ o.delivery_date|date:"D j M" }}{% endif %}{% if o.delivery_time %}, {{ o.delivery_time|date:"g:i a" }}{% endif %} · {{ o.get_mode_display }}</p>
+    <p><span class="tag {% if o.due <= 0 %}good{% else %}warn{% endif %}">{{ o.payment_status }}</span></p>
+    <form method="post" action="{% url 'orders:action' o.pk o.action.0 %}">{% csrf_token %}<input type="hidden" name="next" value="board"><button class="btn btn-sm btn-blue">{{ o.action.1 }}</button></form>
+  </li>{% empty %}<li class="muted" style="padding:6px">Sin pedidos</li>{% endfor %}</ul></section>{% endfor %}</div>
+{% endblock %}

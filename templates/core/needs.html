@@ -1,0 +1,8 @@
+<div class="scroll"><table>
+  <thead><tr><th>Artículo</th><th class="r">Necesita</th><th class="r">Disponible</th><th class="r">Falta</th></tr></thead>
+  <tbody>{% for n in needs %}<tr>
+    <td><a href="{{ n.item.get_absolute_url }}">{{ n.item.name }}</a></td>
+    <td class="r">{{ n.required|qty }} {{ n.item.unit }}</td><td class="r">{{ n.available|qty }}</td>
+    <td class="r">{% if n.missing %}<strong class="bad">{{ n.missing|qty }}</strong>{% else %}<span class="good">Alcanza</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>

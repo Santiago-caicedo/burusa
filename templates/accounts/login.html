@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Entrar{% endblock %}
+{% block body %}
+<main class="login">
+  <img class="login-c l" style="top:5%" src="{% static 'img/cookies/red-velvet.webp' %}" alt="">
+  <img class="login-c l mid" style="top:39%" src="{% static 'img/cookies/birthday-cake.webp' %}" alt="">
+  <img class="login-c l" style="top:73%" src="{% static 'img/cookies/mora-pasion.webp' %}" alt="">
+  <img class="login-c r" style="top:7%" src="{% static 'img/cookies/amapola-limon.webp' %}" alt="">
+  <img class="login-c r mid" style="top:41%" src="{% static 'img/cookies/milo-crunchy.webp' %}" alt="">
+  <img class="login-c r" style="top:74%" src="{% static 'img/cookies/cheesecake-maracuya.webp' %}" alt="">
+  <div class="login-box">
+    <h1><img class="login-logo" src="{% static 'img/logo-blanco.webp' %}" alt="Burusa Cookies"></h1>
+    <form method="post">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      {{ form.non_field_errors }}
+      <div class="stack" style="gap:14px">{% for field in form %}{% include "core/field.html" %}{% endfor %}</div>
+      <button class="btn btn-main">Entrar</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

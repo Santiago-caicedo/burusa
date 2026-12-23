@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Empaque de {{ order.code }}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{{ order.get_absolute_url }}">{{ order.code }}</a><h1>Empaque para {{ order.cookie_count }} galleta{{ order.cookie_count|pluralize }}</h1></div></div>
+{% if warning %}<div class="notes"><p class="note warning">{{ warning }}</p></div>{% endif %}
+<form method="post" class="form">{% csrf_token %}{% include "core/lines.html" with add_label="Agregar empaque" %}<div class="form-foot"><button class="btn btn-main">Guardar empaque</button><a class="btn" href="{{ order.get_absolute_url }}">Volver</a></div></form>
+{% endblock %}

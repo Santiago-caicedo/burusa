@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Finanzas{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Finanzas</h1><p>Control administrativo. No reemplaza la contabilidad ni la facturación.</p></div><a class="btn btn-main" href="{% url 'finance:expense_create' %}">Registrar gasto</a></div>
+{% include "core/period.html" %}
+<div class="cols">
+  <div class="stack">
+    <section><h2>Resultado del periodo</h2><dl class="sum">
+      <dt>Ventas de galletas entregadas</dt><dd>{{ summary.sales|cop }}</dd>
+      <dt>Costo de lo vendido, con empaque</dt><dd>{% if summary.cost is None %}Incompleto{% else %}−{{ summary.cost|cop }}{% endif %}</dd>
+      <dt><strong>Ganancia bruta</strong>{% if summary.margin is not None %} <span class="muted">{{ summary.margin|pct }}</span>{% endif %}</dt><dd>{% if summary.gross is None %}Incompleta{% else %}{{ summary.gross|cop }}{% endif %}</dd>
+      <dt>Domicilios cobrados</dt><dd>{{ summary.delivery_fees|cop }}</dd><dt>Gastos operativos</dt><dd>−{{ summary.expenses|cop }}</dd>
+      <dt class="grand">Resultado estimado</dt><dd class="grand">{% if summary.result is None %}Incompleto{% else %}{{ summary.result|cop }}{% endif %}</dd></dl>
+      {% if summary.without_cost %}<p class="note warning" style="margin-top:14px">{{ summary.without_cost }} pedido{{ summary.without_cost|pluralize }} salió con artículos sin costo. Registra las compras con su valor para tener la ganancia real.</p>{% endif %}
+      <p class="muted small" style="margin-top:14px">Dinero cobrado: {{ summary.collected|cop }}. Compras de insumos: {{ summary.purchases|cop }}; no se restan aquí porque ya cuentan como costo cuando la galleta se vende.</p></section>
+    <section><h2>Margen por sabor</h2><div class="scroll"><table><thead><tr><th>Sabor</th><th class="r">Precio</th><th class="r">Costo estimado</th><th class="r">Ganancia</th><th class="r">Margen</th><th class="r">Vendidas</th></tr></thead><tbody>{% for r in margins %}<tr><td><a href="{{ r.flavor.get_absolute_url }}">{{ r.flavor.name }}</a></td><td class="r">{{ r.flavor.price|cop }}</td><td class="r">{{ r.cost|cop }}</td><td class="r">{% if r.profit is None %}—{% else %}{{ r.profit|cop }}{% endif %}</td><td class="r"><span class="tag {{ r.margin|margin_class }}">{{ r.margin|pct }}</span></td><td class="r">{{ r.units }}</td></tr>{% endfor %}</tbody></table></div></section>
+    <section><h2>Gastos</h2>{% if expenses %}<div class="scroll"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Pagado con</th><th class="r">Valor</th><th></th></tr></thead><tbody>{% for e in expenses %}<tr><td>{{ e.date|date:"j M" }}</td><td><a href="{% url 'finance:expense_edit' e.pk %}">{{ e.concept }}</a></td><td>{{ e.get_category_display }}</td><td>{{ e.get_method_display }}</td><td class="r">{{ e.amount|cop }}</td><td class="r"><form method="post" action="{% url 'finance:expense_delete' e.pk %}" data-confirm="¿Eliminar este gasto?">{% csrf_token %}<button class="link bad">Eliminar</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">Sin gastos en estas fechas.</p>{% endif %}</section>
+  </div>
+  <section class="panel"><h2>Saldo por cuenta</h2><p class="muted small" style="margin-bottom:14px">Todo el historial: base, más cobros, menos compras y gastos.</p>
+    {% for b in balances %}<dl class="sum" style="margin-bottom:22px"><dt class="muted">Base <a class="small" href="{% url 'finance:cash_edit' b.method %}" aria-label="Cambiar base de {{ b.label }}">Cambiar</a></dt><dd>{{ b.opening|cop }}</dd><dt class="muted">Cobros</dt><dd>{{ b.collected|cop }}</dd><dt class="muted">Compras y gastos</dt><dd>−{{ b.purchases|add:b.expenses|cop }}</dd><dt class="grand">{{ b.label }}</dt><dd class="grand">{{ b.balance|cop }}</dd></dl>{% endfor %}</section>
+</div>
+{% endblock %}
