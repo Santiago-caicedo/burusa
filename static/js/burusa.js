@@ -9,6 +9,15 @@
     toggle.setAttribute("aria-expanded", open);
   });
 
+  // El menú de la cuenta se cierra al hacer clic fuera o con Escape
+  var account = document.querySelector(".account-menu");
+  if (account) {
+    document.addEventListener("click", function (e) { if (!account.contains(e.target)) account.open = false; });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && account.open) { account.open = false; account.querySelector("summary").focus(); }
+    });
+  }
+
   // Confirmación y protección contra doble clic
   document.addEventListener("submit", function (e) {
     var form = e.target;

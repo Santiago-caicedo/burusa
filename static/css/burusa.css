@@ -49,12 +49,21 @@ h3 { font-size: 1rem; font-weight: 700; }
 .side nav a { display: flex; align-items: center; min-height: 42px; padding: 0 14px; border-radius: var(--r-pill); color: #fff; text-decoration: none; font-weight: 600; }
 .side nav a:hover { background: rgba(255,255,255,.12); }
 .side nav a[aria-current] { background: var(--butter); color: var(--ink); }
-.side-foot { margin-top: auto; padding: 20px 14px 0; font-size: .875rem; color: #C9D2FF; }
-.side-foot strong { display: block; color: #fff; }
-.side-foot a, .side-foot button { padding: 6px 0; margin-right: 12px; background: none; border: 0; color: #C9D2FF; text-decoration: underline; font-size: .875rem; }
-.side-foot form { display: inline; }
+.account { position: relative; margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 6px 10px 10px; border-radius: 16px; background: rgba(255,255,255,.1); }
+.side nav { margin-bottom: 20px; }
+.account-avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; }
+.account-who { flex: 1; min-width: 0; line-height: 1.25; }
+.account-who strong, .account-who span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-who span { font-size: .8125rem; color: #C9D2FF; }
+.account-menu summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; list-style: none; fill: #fff; }
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-menu summary:hover, .account-menu[open] summary { background: rgba(255,255,255,.16); }
+.account-pop { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 5; display: grid; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 12px 28px rgba(3,10,48,.4); }
+.account-pop a, .account-pop button { display: block; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font-weight: 600; line-height: 42px; text-align: left; text-decoration: none; }
+.account-pop a:hover, .account-pop button:hover { background: var(--tint); }
+.account-pop button { color: var(--bad); }
 .topbar { display: none; }
-main { padding: 28px clamp(16px, 3vw, 40px) 72px; min-width: 0; max-width: 1360px; }
+.shell > main { padding: 28px clamp(16px, 3vw, 40px) 72px; min-width: 0; max-width: 1360px; }
 
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-bottom: 24px; }
 .head > div:first-child { flex: 1 1 260px; }
